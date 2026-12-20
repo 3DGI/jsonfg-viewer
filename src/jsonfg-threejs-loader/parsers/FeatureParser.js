@@ -170,21 +170,21 @@ export class FeatureParser {
 
 			}
 
-		} else if ( goemType == "Point" ) {
+		} else if ( geomType == "Point" ) {
 			console.log( "Point 'place' type is not supported" );
-		} else if ( goemType == "MultiPoint" ) {
+		} else if ( geomType == "MultiPoint" ) {
 			console.log( "MultiPoint 'place' type is not supported" );
-		} else if ( goemType == "LineString" ) {
+		} else if ( geomType == "LineString" ) {
 			console.log( "LineString 'place' type is not supported" );
-		} else if ( goemType == "MultiLineString" ) {
+		} else if ( geomType == "MultiLineString" ) {
 			console.log( "MultiLineString 'place' type is not supported" );
-		} else if ( goemType == "Polygon" ) {
+		} else if ( geomType == "Polygon" ) {
 			console.log( "Polygon 'place' type is not supported" );
-		} else if ( goemType == "Prism" ) {
+		} else if ( geomType == "Prism" ) {
 			console.log( "Prism 'place' type is not supported" );
-		} else if ( goemType == "MultiPrism" ) {
+		} else if ( geomType == "MultiPrism" ) {
 			console.log( "MultiPrism 'place' type is not supported" );
-		} else if ( goemType == "CustomGeometry" ) {
+		} else if ( geomType == "CustomGeometry" ) {
 			console.log( "CustomGeometry 'place' type is not supported" );
 		} else {
 			console.log( "Invalid 'place' type ", geomType );
