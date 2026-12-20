@@ -455,6 +455,7 @@ import _ from 'lodash';
 import FeatureCollectionTree from "./components/FeatureCollectionTree";
 import FeatureCard from "./components/FeatureCard";
 import axios from 'axios';
+import { normalizeJsonFg } from "./jsonfg-threejs-loader/base/normalizeJsonFg.js";
 
 export default {
 	name: 'App',
@@ -656,7 +657,7 @@ export default {
 
 				}
 
-				this.featuregeoms = fg;
+				this.featuregeoms = normalizeJsonFg( fg );
 
 				this.data_loaded = true;
 
@@ -700,7 +701,7 @@ export default {
               this.loading = false;
               return;
           }
-          this.featuregeoms = response.data;
+          this.featuregeoms = normalizeJsonFg( response.data );
         })
         .catch(error => {
           console.log(error);
@@ -714,9 +715,9 @@ export default {
 		validateJsonFgFile(fg) {
 
       //TODO: not sure how else can we validate that it is a json-fg file?
-			if ( fg.type != "FeatureCollection" ) {
+			if ( fg === null || typeof fg !== "object" || ( fg.type !== "FeatureCollection" && fg.type !== "Feature" ) ) {
 
-				this.error_message = "This file is not a FeatureCollection!";
+				this.error_message = "This file is not a Feature or FeatureCollection!";
 
 				return false;
 

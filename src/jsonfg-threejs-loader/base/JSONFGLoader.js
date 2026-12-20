@@ -5,6 +5,7 @@ import {
 	Group,
 	Matrix4 } from 'three';
 import proj4 from 'proj4';
+import { normalizeJsonFg } from './normalizeJsonFg.js';
 const defs = require("proj4js-definitions");
 // import defs  from "./defs.js";
 
@@ -54,6 +55,7 @@ export class JSONFGLoader {
 			// We dee[] clone the object to avoid modifying the original
 			// objects vertices
 			let new_data = JSON.parse(JSON.stringify(data));
+			new_data = normalizeJsonFg(new_data);
 
 			this.reprojectData( new_data );
 
