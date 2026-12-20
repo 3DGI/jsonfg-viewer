@@ -91,17 +91,25 @@ export class JSONFGLoader {
 			}
 		} else return;
 		const coordRefSys = this.targetCRS;
-		console.log(proj4.defs)
-		if (proj4.defs(this.targetCRS).projName) {
-			if (proj4.defs(this.targetCRS).projName === "longlat") {
+		if (!Array.isArray(data.features) || data.features.length === 0) return;
+		const crsDefinition = proj4.defs(this.targetCRS);
+		if (!crsDefinition) {
+			console.error("Unknown CRS: " + this.targetCRS);
+			return;
+		}
+		if (crsDefinition.projName) {
+			if (crsDefinition.projName === "longlat") {
+				const firstFeature = data.features[0];
 				let longitude = null;
-				if (data.features[0].place)
-					longitude = data.features[0].place.coordinates.flat(5)[0]
-				else
-					longitude = data.features[0].geometry.coordinates.flat(5)[0]
-				const utmZone = utmzone_from_lon(longitude);
-				this.targetCRS = "AutoUTM Zone "+utmZone;
-				proj4.defs(this.targetCRS, proj4_setdef(longitude));
+				if (firstFeature.place && firstFeature.place.coordinates)
+					longitude = firstFeature.place.coordinates.flat(5)[0];
+				else if (firstFeature.geometry && firstFeature.geometry.coordinates)
+					longitude = firstFeature.geometry.coordinates.flat(5)[0];
+				if (longitude !== null && longitude !== undefined) {
+					const utmZone = utmzone_from_lon(longitude);
+					this.targetCRS = "AutoUTM Zone "+utmZone;
+					proj4.defs(this.targetCRS, proj4_setdef(longitude));
+				}
 			}
 		}
 
