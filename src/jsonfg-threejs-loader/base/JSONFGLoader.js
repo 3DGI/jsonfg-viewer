@@ -158,34 +158,47 @@ export class JSONFGLoader {
 
 		const normGeom = new BufferGeometry();
 
-		//get the first vertex of the first face of the polyhedrons
-		// If you want to get the complete first face instead, use feature.place.coordinates[ 0 ][ 0 ].flat().flat()
-		const faces = [];
+		// Collect every coordinate of every place, so that the bounds (and therefore
+		// the scale and centering) reflect the full extent of the dataset. In
+		// particular, using only one point per feature makes the bounding sphere
+		// zero-radius for a single feature.
+		const points = [];
+		const collectCoordinates = ( coordinates ) => {
+
+			if ( ! Array.isArray( coordinates ) || coordinates.length === 0 ) return;
+
+			if ( typeof coordinates[ 0 ] === 'number' ) {
+
+				if ( coordinates.length >= 2 ) {
+
+					points.push( [
+						coordinates[ 0 ],
+						coordinates[ 1 ],
+						coordinates.length > 2 ? coordinates[ 2 ] : 0
+					] );
+
+				}
+				return;
+
+			}
+
+			for ( const child of coordinates ) collectCoordinates( child );
+
+		};
+
 		for ( const feature of features ) {
 
-			if ( feature.hasOwnProperty( 'place' ) ) {
+			if ( feature.hasOwnProperty( 'place' ) && feature.place !== null ) {
 
-				if ( feature.place !== null ) {
-
-					// TODO: GeometryCollection / CustomGeometry, MultiPrism
-					if ( feature.place.type == "MultiPolyhedron" ) faces.push( feature.place.coordinates[ 0 ][ 0 ][ 0 ][ 0 ][ 0 ] );
-					else if ( feature.place.type == "Polyhedron" ) faces.push( feature.place.coordinates[ 0 ][ 0 ][ 0 ][ 0 ] );
-					else if ( feature.place.type == "MultiPolygon" ) faces.push( feature.place.coordinates[ 0 ][ 0 ][ 0 ] );
-					else if ( feature.place.type == "Polygon" || feature.place.type == "MultiLineString" ) faces.push( feature.place.coordinates[ 0 ][ 0 ] );
-					else if ( feature.place.type == "LineString" || feature.place.type == "MultiPoint" ) faces.push( feature.place.coordinates[ 0 ] );
-					else if ( feature.place.type == "Point" ) faces.push( feature.place.coordinates );
-					else if ( feature.place.type == "Prism" ) {
-						if ( feature.place.base.type == "Polygon" ) faces.push( feature.place.coordinates[ 0 ][ 0 ] );
-						else if ( feature.place.base.type == "LineString" ) faces.push( feature.place.coordinates[ 0 ] );
-						else if ( feature.place.base.type == "Point" ) faces.push( feature.place.coordinates );
-					}
-				}
+				collectCoordinates( feature.place.coordinates );
 
 			}
 
 		}
 
-		const vertices = new Float32Array( faces.flat() );
+		if ( points.length === 0 ) return;
+
+		const vertices = new Float32Array( points.flat() );
 		normGeom.setAttribute( 'position', new BufferAttribute( vertices, 3 ) );
 
 		normGeom.computeBoundingBox();
@@ -193,7 +206,6 @@ export class JSONFGLoader {
 		const centre = new Vector3();
 
 		normGeom.boundingBox.getCenter( centre );
-		centre.setZ( 0 );
 		normGeom.computeBoundingSphere();
 		const radius = normGeom.boundingSphere.radius;
 
