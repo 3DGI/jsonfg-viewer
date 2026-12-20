@@ -42,6 +42,13 @@ export class FeatureParser {
 
 	}
 
+	getObjectColor( objectType ) {
+
+		const color = this.objectColors[ objectType ];
+		return color !== undefined ? color : 0x999999;
+
+	}
+
 	parse( data, scene ) {
 
 		if (data.coordRefSys) {
@@ -79,7 +86,7 @@ export class FeatureParser {
 			const objectType = feature.featureType;
 
 			const material = new MeshLambertMaterial();
-			material.color.setHex( this.objectColors[ objectType ] );
+			material.color.setHex( this.getObjectColor( objectType ) );
 			// material.side = DoubleSide;
 	
 			const mesh = new Mesh( geom, material );
@@ -101,7 +108,7 @@ export class FeatureParser {
 			const objectType = feature.featureType;
 
 			const material = new MeshLambertMaterial();
-			material.color.setHex( this.objectColors[ objectType ] );
+			material.color.setHex( this.getObjectColor( objectType ) );
 			// material.side = DoubleSide;
 	
 			const mesh = new Mesh( geom, material );
