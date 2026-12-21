@@ -38,6 +38,7 @@ export class JSONFGLoader {
 		proj4.defs("EPSG:7415","+proj=sterea +lat_0=52.15616055555555 +lon_0=5.38763888888889 +k=0.999908 +x_0=155000 +y_0=463000 +ellps=bessel +units=m +towgs84=565.2369,50.0087,465.658,-0.406857330322398,0.350732676542563,-1.8703473836068,4.0812 +no_defs +no_defs");
 		proj4.defs("OGC:CRS84","+proj=longlat +datum=WGS84 +no_defs +type=crs");
 		this.targetCRS = "EPSG:4326";
+		this.sourceCRS = null;
 
 	}
 
@@ -72,15 +73,18 @@ export class JSONFGLoader {
 
 	reprojectData( data ) {
 		console.log(data.coordRefSys);
+		this.sourceCRS = null;
 		if (data.coordRefSys) {
 			if (data.coordRefSys.includes("//www.opengis.net/def/crs/EPSG/0/")) {
 				const epsgCode = data.coordRefSys.split("/").at(-1);
 				// const epsgCode = theCRS.match(/^[0-9]+$/);
 				this.targetCRS = 'EPSG:' + epsgCode;
+				this.sourceCRS = this.targetCRS;
 			} else if (data.coordRefSys.includes("//www.opengis.net/def/crs/OGC/0/")){
 				let theCRS = data.coordRefSys.split("/").at(-1);
 				if(theCRS==="CRS84h") theCRS="CRS84";
 				this.targetCRS = 'OGC:' + theCRS;
+				this.sourceCRS = this.targetCRS;
 			} else {
 				console.error("Unsupported coordRefSys string");
 			}
@@ -120,7 +124,10 @@ export class JSONFGLoader {
 				feature.geometry.coordinates = reprojectCoordinates("EPSG:4326",feature.geometry.coordinates);
 			}
 			if(feature.place) {
-				feature.place.coordinates = reprojectCoordinates(coordRefSys, feature.place.coordinates);
+				// `place` is encoded in the input coordRefSys. `targetCRS` may
+				// have been replaced with an AutoUTM CRS above, so reproject
+				// from the original source CRS instead of the target CRS.
+				feature.place.coordinates = reprojectCoordinates(this.sourceCRS || coordRefSys, feature.place.coordinates);
 			}
 		}
 	}
