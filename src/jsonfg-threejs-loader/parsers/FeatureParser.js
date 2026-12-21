@@ -317,9 +317,19 @@ export class FeatureParser {
 
 		p = new Vector3( p[ 0 ], p[ 1 ], p[ 2 ] );
 		const x3 = new Vector3( 1.1, 1.1, 1.1 );
-		if ( x3.distanceTo( n ) < 0.01 ) {
+		const normalizedX3 = x3.clone().normalize();
+		if ( Math.abs( normalizedX3.dot( n ) ) > 0.999999 ) {
 
-		  x3.add( new Vector3( 1.0, 2.0, 3.0 ) );
+			// The arbitrary reference vector is (anti-)parallel to the face
+			// normal. Pick an axis that is least aligned with the normal so
+			// that projecting onto the plane does not produce a zero vector.
+			const absNormal = [ Math.abs( n.x ), Math.abs( n.y ), Math.abs( n.z ) ];
+			const minIndex = absNormal.indexOf( Math.min( ...absNormal ) );
+			x3.set(
+				minIndex === 0 ? 1 : 0,
+				minIndex === 1 ? 1 : 0,
+				minIndex === 2 ? 1 : 0
+			);
 
 		}
 
